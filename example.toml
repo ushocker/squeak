@@ -1,0 +1,41 @@
+# Example settings. Leave out anything you don't want to change.
+
+polling_hz = 1000
+sleep_minutes = 5
+sensor_power_saving = false
+
+[dpi]
+levels = [400, 800, 1200, 2400, 3200]
+active = 2
+
+# 0 (off) to 10. Needs Windows and SteelSeries' driver: squeak driver install
+[tracking]
+acceleration = 0   # speeds up fast movements
+deceleration = 0   # slows down slow movements
+angle_snapping = 0
+
+[lighting]
+colors = ["#ff0000", "#00ff00", "#0000ff"] # or one colour, or "rainbow"
+reactive = "off"                           # or a colour
+startup_effect = true
+
+[lighting.power]
+brightness = 15
+idle_brightness = 1
+idle_seconds = 30
+off_while_moving = true
+
+# Buttons you leave out return to their factory action.
+[buttons]
+button4 = "back"
+button5 = "forward"
+button7 = "ctrl+c"
+button8 = "ctrl+v"
+button9 = "play_pause"
+
+# Plays a macro made in the app, instead of the action above. Only while squeak runs.
+# play: "once", "repeat" (with times), "while_held" or "toggle"
+# [macros.button9]
+# name = "Dodge"
+# play = "while_held"
+# pause = 15          # milliseconds between repeats

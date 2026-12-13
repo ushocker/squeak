@@ -1,0 +1,14 @@
+/target
+# SteelSeries files and anything made from them must not be committed.
+*.exe
+*.edevice
+*.lsp
+*.sys
+*.inf
+*.cat
+*.db
+/devices
+/driver
+# Personal files.
+*.log
+squeak-profiles*.toml

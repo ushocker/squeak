@@ -1,0 +1,20 @@
+[package]
+name = "squeak-gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+eframe = { version = "0.38.0", default-features = false, features = ["glow", "default_fonts", "wayland", "x11", "accesskit", "clipboard", "system_fonts"] }
+egui = { version = "0.38.0", default-features = false, features = ["monochrome_emoji_fonts"] }
+rfd = "0.18.0"
+squeak-core = { version = "0.1.0", path = "../squeak-core" }
+
+[dev-dependencies]
+egui_kittest = { version = "0.38.0", features = ["wgpu", "snapshot"] }
+image = { version = "0.25.10", default-features = false, features = ["png"] }
+serde_json = "1.0.157"
+tempfile = "3.27.0"
+
+[target."cfg(windows)".dependencies]
+tray-icon = { version = "0.28.0", default-features = false }

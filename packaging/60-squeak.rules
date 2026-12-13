@@ -1,0 +1,6 @@
+# Lets the logged-in user configure SteelSeries devices.
+KERNEL=="hidraw*", ATTRS{idVendor}=="1038", TAG+="uaccess"
+
+# For macros: see the mouse's buttons, and type with a virtual keyboard.
+SUBSYSTEM=="input", KERNEL=="event*", ATTRS{idVendor}=="1038", TAG+="uaccess"
+KERNEL=="uinput", SUBSYSTEM=="misc", OPTIONS+="static_node=uinput", TAG+="uaccess"
