@@ -122,6 +122,13 @@ pub struct App {
     /// The window is hidden, and the tray icon brings it back.
     #[cfg(windows)]
     hidden: bool,
+    /// Quit was picked, so closing the window is meant.
+    #[cfg(windows)]
+    quitting: bool,
+    /// The window was just brought back. Until it is drawn, we may be told again
+    /// about the closing that hid it.
+    #[cfg(windows)]
+    opening: bool,
     /// How many more times to minimize the window after starting out of sight.
     #[cfg(windows)]
     minimize: u8,
@@ -169,6 +176,10 @@ impl App {
             tray: None,
             #[cfg(windows)]
             hidden: false,
+            #[cfg(windows)]
+            quitting: false,
+            #[cfg(windows)]
+            opening: false,
             #[cfg(windows)]
             minimize: 0,
             #[cfg(windows)]
@@ -286,18 +297,27 @@ impl App {
     fn show_window(&mut self, ctx: &egui::Context) {
         use egui::ViewportCommand::{Focus, Minimized, Visible};
         self.hidden = false;
+        self.opening = true;
         self.minimize = 0;
         for command in [Visible(true), Minimized(false), Focus] {
             ctx.send_viewport_cmd(command);
         }
     }
 
-    /// Hides the window when it is minimized, and follows the tray icon.
+    /// Hides the window when it is minimized or closed, and follows the tray icon.
     #[cfg(windows)]
     fn follow_tray(&mut self, ctx: &egui::Context) {
         use crate::tray::{Ask, Tray};
-        use egui::ViewportCommand::{Close, Minimized, Visible};
+        use egui::ViewportCommand::{CancelClose, Close, Minimized, Visible};
 
+        // Nothing below may skip this, or the app would quit.
+        let closing = ctx.input(|i| i.viewport().close_requested())
+            && !self.quitting
+            && self.options.minimize_to_tray
+            && self.tray.is_some();
+        if closing {
+            ctx.send_viewport_cmd(CancelClose);
+        }
         if self.reopened.swap(false, std::sync::atomic::Ordering::Relaxed) {
             self.show_window(ctx);
             return;
@@ -326,9 +346,17 @@ impl App {
                 self.show_window(ctx);
                 return;
             }
-            Some(Ask::Quit) => ctx.send_viewport_cmd(Close),
+            Some(Ask::Quit) => {
+                self.quitting = true;
+                ctx.send_viewport_cmd(Close);
+            }
             None => {}
         }
+        if closing && !self.opening {
+            self.hidden = true;
+            ctx.send_viewport_cmd(Visible(false));
+        }
+        self.opening &= closing;
         if !self.hidden {
             if ctx.input(|i| i.viewport().minimized == Some(true)) {
                 self.hidden = true;
@@ -719,7 +747,7 @@ impl App {
             ui.checkbox(&mut self.live, "Live preview").on_hover_text("Try changes on the mouse as you make them");
             if cfg!(windows) {
                 let tray = ui.checkbox(&mut self.options.minimize_to_tray, "Minimize to tray");
-                let hint = "Minimizing hides the window next to the clock, where it keeps your mouse set up";
+                let hint = "Minimizing or closing the window hides it next to the clock, where it keeps your mouse set up.\nTo quit, right-click the icon there.";
                 if tray.on_hover_text(hint).changed() {
                     let saved = self.store.set_options(&self.options);
                     self.report(saved);

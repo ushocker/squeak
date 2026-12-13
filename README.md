@@ -83,8 +83,8 @@ before other programs see it. Don't use that key for something else. On Windows,
 macros don't reach programs that run as administrator unless squeak does too. Some
 online games forbid macros or ignore simulated input.
 
-On Windows, "Minimize to tray" keeps the app running next to the clock, and
-"Start with Windows" starts it there. Opening the app again shows the running one.
+On Windows, "Minimize to tray" keeps the app running next to the clock, also when
+its window is closed; right-click the icon to quit. "Start with Windows" starts it there. Opening the app again shows the running one.
 
 Acceleration and angle snapping are done by SteelSeries' Windows driver, not by
 the mouse. If it is missing, "Install driver" takes it from your copy of GG, and
